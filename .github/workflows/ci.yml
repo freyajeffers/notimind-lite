@@ -171,7 +171,7 @@ jobs:
       # setup-gradle does not cache that directory, so every cold run re-downloads it and
       # a transient Maven failure kills each test class at load time.
       - name: Cache Robolectric runtime jars
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
