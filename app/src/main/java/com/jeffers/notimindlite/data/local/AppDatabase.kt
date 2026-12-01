@@ -75,6 +75,14 @@ abstract class AppDatabase : RoomDatabase() {
         private const val PRAGMA_CACHE_SIZE_KB = "PRAGMA cache_size = -8000" // 8 MiB
         private const val PRAGMA_BUSY_TIMEOUT_MS = "PRAGMA busy_timeout = 5000"
 
+        private val PRAGMA_TUNING = listOf(
+            PRAGMA_SYNCHRONOUS_NORMAL,
+            PRAGMA_TEMP_STORE_MEMORY,
+            PRAGMA_MMAP_SIZE_BYTES,
+            PRAGMA_CACHE_SIZE_KB,
+            PRAGMA_BUSY_TIMEOUT_MS,
+        )
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -737,16 +745,21 @@ abstract class AppDatabase : RoomDatabase() {
         private val DB_CALLBACK = object : RoomDatabase.Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) {
                 super.onOpen(db)
-                try {
-                    db.execSQL(PRAGMA_SYNCHRONOUS_NORMAL)
-                    db.execSQL(PRAGMA_TEMP_STORE_MEMORY)
-                    db.execSQL(PRAGMA_MMAP_SIZE_BYTES)
-                    db.execSQL(PRAGMA_CACHE_SIZE_KB)
-                    db.execSQL(PRAGMA_BUSY_TIMEOUT_MS)
-                } catch (e: android.database.SQLException) {
-                    // Safe fallback if pragma is restricted on certain engine variants.
-                    AppLogger.w("AppDatabase", "Skipping PRAGMA tuning: ${e.message}")
-                }
+                PRAGMA_TUNING.forEach { applyPragma(db, it) }
+            }
+        }
+
+        /**
+         * PRAGMAs that return a value throw from [SupportSQLiteDatabase.execSQL] with
+         * "Queries can be performed using SQLiteDatabase query or rawQuery methods only".
+         * Running them through a cursor both applies the setting and keeps one restricted
+         * pragma from skipping every pragma after it.
+         */
+        private fun applyPragma(db: SupportSQLiteDatabase, pragma: String) {
+            try {
+                db.query(pragma).use { it.moveToFirst() }
+            } catch (e: android.database.SQLException) {
+                AppLogger.w("AppDatabase", "Skipping PRAGMA ${pragma.substringBefore('=')}: ${e.message}")
             }
         }
 
