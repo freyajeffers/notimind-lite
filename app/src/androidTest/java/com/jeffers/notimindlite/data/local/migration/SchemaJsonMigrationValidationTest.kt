@@ -109,7 +109,7 @@ class SchemaJsonMigrationValidationTest {
             } catch (failure: Throwable) {
                 describeDrift(failure)
             } finally {
-                InstrumentationRegistry.getInstrumentation().targetContext.deleteDatabase(databaseName)
+                deleteFixtureDatabase(databaseName)
             }
         }
 
@@ -129,6 +129,13 @@ class SchemaJsonMigrationValidationTest {
             }
         }
         assertTrue(report, report.isEmpty())
+    }
+
+    /** `deleteDatabase` removes the db and journal but not SQLCipher's lock file. */
+    private fun deleteFixtureDatabase(name: String) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.deleteDatabase(name)
+        context.getDatabasePath("$name.lck").delete()
     }
 
     private companion object {
