@@ -28,6 +28,7 @@ All notable changes to NotiMind Lite are documented here. This project adheres t
 - **fix(ux)**: render the reason filter with its resolved label instead of the raw string resource id, so the menu reads "Dismissed (#0)" rather than "2131690076 (#0)".
 - **test(migration)**: report schema drift as the exact missing/unexpected columns and indexes instead of Room's first line, and record the measured difference for every baselined pair, including which ones are harness artifacts rather than defects.
 - **fix(a11y)**: make each settings category header a single button carrying a show/hide action label so screen readers announce what the header does, and stop announcing the decorative chevron twice.
+- **test(migration)**: delete the 20->21 rebuild fixture database and its SQLCipher lock file after the test instead of leaving them in the app data directory.
 - **fix(db)**: apply the startup PRAGMA tuning through a cursor, so a pragma that returns a value no longer aborts the rest and `mmap_size`, `cache_size` and `busy_timeout` actually take effect.
 - **fix(ux)**: replace notification-gate jargon with plain language and a next-step, distinguish the three history empty states so filters are never blamed when none are set, echo the search term on a miss, and explain the export app filter when no apps exist yet.
 - **feat(selectors)**: Choose apps by recorded notifications instead of installation state, so uninstalled apps stay filterable while apps with no records are hidden.

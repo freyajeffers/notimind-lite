@@ -5,6 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jeffers.notimindlite.data.local.AppDatabase
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,6 +30,15 @@ class Migration20To21RebuildTest {
     )
 
     private val databaseName = "migration-20-21-rebuild.db"
+
+    @After
+    fun removeTestDatabase() {
+        // Without this the fixture is left in the app's databases dir on the device.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.deleteDatabase(databaseName)
+        // SQLCipher leaves a lock file that deleteDatabase does not remove.
+        context.getDatabasePath("$databaseName.lck").delete()
+    }
 
     @Test
     fun migration20To21_preservesRowsAndRepairsOrphans() {
